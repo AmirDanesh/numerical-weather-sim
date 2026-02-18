@@ -1,0 +1,161 @@
+# Default Configuration for Weather Simulation System
+
+# Grid Configuration
+grid:
+  # Number of grid points in x-direction
+  nx: 256
+  # Number of grid points in y-direction
+  ny: 256
+  # Number of grid points in z-direction (for 3D simulations)
+  nz: 1
+  # Grid spacing in x-direction (meters)
+  dx: 1000.0
+  # Grid spacing in y-direction (meters)
+  dy: 1000.0
+  # Grid spacing in z-direction (meters)
+  dz: 500.0
+  # Domain origin coordinates (meters)
+  x_origin: 0.0
+  y_origin: 0.0
+
+# Physical Constants and Parameters
+physics:
+  # Gravitational acceleration (m/s^2)
+  gravity: 9.81
+  # Coriolis parameter (1/s) - f-plane approximation
+  coriolis_parameter: 1.0e-4
+  # Diffusion coefficient (m^2/s)
+  diffusion_coefficient: 100.0
+  # Background fluid height (m)
+  mean_height: 1000.0
+  # Reference density (kg/m^3)
+  reference_density: 1.225
+  # Specific gas constant for dry air (J/kg/K)
+  gas_constant: 287.0
+  # Specific heat at constant pressure (J/kg/K)
+  cp: 1004.0
+  # Reference temperature (K)
+  reference_temperature: 288.15
+
+# Simulation Settings
+simulation:
+  # Time step (seconds)
+  dt: 1.0
+  # Total simulation time (seconds)
+  total_time: 3600.0
+  # Output interval (seconds)
+  output_interval: 60.0
+  # Checkpoint interval (seconds)
+  checkpoint_interval: 600.0
+  # Maximum CFL number for stability
+  max_cfl: 0.8
+  # Enable adaptive time stepping
+  adaptive_dt: true
+  # Time integration scheme: euler, rk2, rk4
+  time_scheme: rk4
+
+# Solver Settings
+solver:
+  # Solver type: shallow_water, advection_diffusion, barotropic
+  type: shallow_water
+  # Spatial discretization order: 2, 4, 6
+  spatial_order: 2
+  # Boundary conditions: periodic, dirichlet, neumann
+  boundary_conditions:
+    x: periodic
+    y: periodic
+  # Enable nonlinear terms
+  nonlinear: true
+  # Numerical diffusion (artificial viscosity)
+  numerical_diffusion: 0.0
+
+# Initial Conditions
+initial_conditions:
+  # Type: gaussian, random, uniform, from_file
+  type: gaussian
+  # Perturbation amplitude (m)
+  amplitude: 10.0
+  # Perturbation center (normalized 0-1)
+  center_x: 0.5
+  center_y: 0.5
+  # Perturbation width (normalized 0-1)
+  width: 0.1
+  # Random seed for reproducibility
+  random_seed: 42
+  # File path for file-based initialization
+  input_file: null
+
+# Performance Settings
+performance:
+  # Use GPU acceleration
+  use_gpu: false
+  # Number of CPU threads (0 = auto-detect)
+  num_threads: 0
+  # Numerical precision: float32, float64
+  precision: float64
+  # Memory layout: C (row-major), F (column-major)
+  memory_layout: C
+  # Enable JIT compilation
+  use_jit: true
+  # GPU device ID (for multi-GPU systems)
+  gpu_device: 0
+  # Block size for GPU kernels
+  gpu_block_size: [16, 16]
+
+# Data I/O Settings
+io:
+  # Output directory
+  output_dir: data/output
+  # Output format: netcdf, hdf5, npy
+  output_format: netcdf
+  # Compression level (0-9, 0=none)
+  compression: 4
+  # Variables to output
+  output_variables:
+    - height
+    - velocity_u
+    - velocity_v
+    - vorticity
+  # Enable checkpoint files
+  checkpointing: true
+  # Checkpoint directory
+  checkpoint_dir: data/checkpoints
+
+# Visualization Settings
+visualization:
+  # Enable real-time visualization
+  realtime: false
+  # Visualization update interval (simulation steps)
+  update_interval: 10
+  # Color map
+  colormap: viridis
+  # Figure size (inches)
+  figsize: [12, 10]
+  # Save figures
+  save_figures: true
+  # Figure format: png, pdf, svg
+  figure_format: png
+  # DPI for saved figures
+  dpi: 150
+
+# Benchmark Settings
+benchmark:
+  # Enable benchmarking
+  enabled: false
+  # Number of warmup iterations
+  warmup_iterations: 10
+  # Number of benchmark iterations
+  benchmark_iterations: 100
+  # Profile memory usage
+  profile_memory: true
+  # Output benchmark results to file
+  output_file: benchmark_results.json
+
+# Logging Settings
+logging:
+  # Log level: DEBUG, INFO, WARNING, ERROR
+  level: INFO
+  # Log to file
+  log_file: logs/simulation.log
+  # Log format
+  format: "{time:YYYY-MM-DD HH:mm:ss} | {level} | {message}"

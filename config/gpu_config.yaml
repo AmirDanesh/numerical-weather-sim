@@ -1,0 +1,107 @@
+# GPU-Optimized Configuration for Weather Simulation
+
+# Grid Configuration - Larger grid for GPU efficiency
+grid:
+  nx: 1024
+  ny: 1024
+  nz: 1
+  dx: 1000.0
+  dy: 1000.0
+  dz: 500.0
+  x_origin: 0.0
+  y_origin: 0.0
+
+# Physical Constants
+physics:
+  gravity: 9.81
+  coriolis_parameter: 1.0e-4
+  diffusion_coefficient: 100.0
+  mean_height: 1000.0
+  reference_density: 1.225
+  gas_constant: 287.0
+  cp: 1004.0
+  reference_temperature: 288.15
+
+# Simulation Settings
+simulation:
+  dt: 0.5
+  total_time: 7200.0
+  output_interval: 60.0
+  checkpoint_interval: 600.0
+  max_cfl: 0.8
+  adaptive_dt: true
+  time_scheme: rk4
+
+# Solver Settings
+solver:
+  type: shallow_water
+  spatial_order: 2
+  boundary_conditions:
+    x: periodic
+    y: periodic
+  nonlinear: true
+  numerical_diffusion: 0.0
+
+# Initial Conditions
+initial_conditions:
+  type: gaussian
+  amplitude: 10.0
+  center_x: 0.5
+  center_y: 0.5
+  width: 0.1
+  random_seed: 42
+  input_file: null
+
+# GPU-Optimized Performance Settings
+performance:
+  use_gpu: true
+  num_threads: 8
+  # Use float32 for better GPU performance
+  precision: float32
+  memory_layout: C
+  use_jit: true
+  gpu_device: 0
+  # Optimal block size for most modern GPUs
+  gpu_block_size: [16, 16]
+  # Additional GPU optimizations
+  gpu_stream_count: 4
+  async_transfers: true
+  pinned_memory: true
+
+# Data I/O Settings
+io:
+  output_dir: data/output
+  output_format: netcdf
+  compression: 4
+  output_variables:
+    - height
+    - velocity_u
+    - velocity_v
+    - vorticity
+    - energy
+  checkpointing: true
+  checkpoint_dir: data/checkpoints
+
+# Visualization Settings
+visualization:
+  realtime: false
+  update_interval: 50
+  colormap: viridis
+  figsize: [14, 12]
+  save_figures: true
+  figure_format: png
+  dpi: 150
+
+# Benchmark Settings
+benchmark:
+  enabled: true
+  warmup_iterations: 20
+  benchmark_iterations: 200
+  profile_memory: true
+  output_file: gpu_benchmark_results.json
+
+# Logging Settings
+logging:
+  level: INFO
+  log_file: logs/gpu_simulation.log
+  format: "{time:YYYY-MM-DD HH:mm:ss} | {level} | {message}"
