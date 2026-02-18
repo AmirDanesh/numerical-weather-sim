@@ -205,6 +205,73 @@ pytest tests/ -v
 
 ---
 
+## GPU Acceleration
+
+### Prerequisites for GPU
+
+1. **NVIDIA GPU** with CUDA support
+2. **CUDA Toolkit** installed ([Download](https://developer.nvidia.com/cuda-downloads))
+3. **CuPy** package installed:
+   ```bash
+   # For CUDA 11.x
+   pip install cupy-cuda11x
+   
+   # For CUDA 12.x
+   pip install cupy-cuda12x
+   ```
+
+### Running on GPU
+
+#### Method 1: Using GPU Config File
+
+```bash
+python main.py --config config/gpu_config.yaml
+```
+
+#### Method 2: GPU Benchmark
+
+```bash
+python examples/gpu_benchmark.py
+```
+
+#### Method 3: In Your Code
+
+```python
+from src.core.grid import Grid2D
+from src.core.state import AtmosphericState
+from src.solvers.shallow_water import ShallowWaterSolver
+
+grid = Grid2D(nx=512, ny=512, dx=100.0, dy=100.0)
+state = AtmosphericState(grid)
+state.h[:] = 1000.0
+
+# Enable GPU acceleration
+solver = ShallowWaterSolver(grid, use_gpu=True)
+
+for _ in range(100):
+    state = solver.step(state, dt=1.0)
+```
+
+### Test GPU Setup
+
+```bash
+python test_gpu.py
+```
+
+Expected output (with working GPU):
+```
+GPU Available: True
+GPU Device: GeForce RTX 3080
+GPU Memory: 10.00 GB
+✅ GPU kernels working correctly!
+```
+
+### CPU Fallback
+
+If GPU is not available or CUDA is not configured, the code automatically falls back to CPU execution using Numba JIT compilation.
+
+---
+
 ## Project Structure
 
 ```

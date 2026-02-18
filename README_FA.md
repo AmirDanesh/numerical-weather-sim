@@ -222,6 +222,73 @@ pytest tests/ -v
 
 ---
 
+## شتاب‌دهی GPU
+
+### پیش‌نیازهای GPU
+
+1. **کارت گرافیک NVIDIA** با پشتیبانی CUDA
+2. **CUDA Toolkit** نصب شده ([دانلود](https://developer.nvidia.com/cuda-downloads))
+3. **CuPy** نصب شده:
+   ```bash
+   # برای CUDA 11.x
+   pip install cupy-cuda11x
+   
+   # برای CUDA 12.x
+   pip install cupy-cuda12x
+   ```
+
+### اجرا روی GPU
+
+#### روش ۱: استفاده از فایل پیکربندی GPU
+
+```bash
+python main.py --config config/gpu_config.yaml
+```
+
+#### روش ۲: بنچمارک GPU
+
+```bash
+python examples/gpu_benchmark.py
+```
+
+#### روش ۳: در کد خودتان
+
+```python
+from src.core.grid import Grid2D
+from src.core.state import AtmosphericState
+from src.solvers.shallow_water import ShallowWaterSolver
+
+grid = Grid2D(nx=512, ny=512, dx=100.0, dy=100.0)
+state = AtmosphericState(grid)
+state.h[:] = 1000.0
+
+# فعال‌سازی شتاب‌دهی GPU
+solver = ShallowWaterSolver(grid, use_gpu=True)
+
+for _ in range(100):
+    state = solver.step(state, dt=1.0)
+```
+
+### تست تنظیمات GPU
+
+```bash
+python test_gpu.py
+```
+
+خروجی مورد انتظار (با GPU فعال):
+```
+GPU Available: True
+GPU Device: GeForce RTX 3080
+GPU Memory: 10.00 GB
+✅ GPU kernels working correctly!
+```
+
+### بازگشت به CPU
+
+اگر GPU در دسترس نباشد یا CUDA پیکربندی نشده باشد، کد به صورت خودکار روی CPU با استفاده از کامپایل JIT Numba اجرا می‌شود.
+
+---
+
 ## ساختار پروژه
 
 ```
